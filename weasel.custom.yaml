@@ -17,6 +17,7 @@ patch:
     zed.exe: { ascii_mode: true }
 
     chrome.exe: { ascii_mode: true }
+    code.exe: { ascii_mode: true }
 
     electron.exe: { ascii_mode: true }
     tools.exe: { ascii_mode: true }
