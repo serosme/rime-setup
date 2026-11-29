@@ -1,0 +1,62 @@
+name: release
+
+on: workflow_dispatch
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Fetch latest upstream release info
+        id: upstream
+        run: |
+          set -euo pipefail
+          TAG=$(gh api "repos/iDvel/rime-ice/releases?per_page=20" --jq '
+            [ .[] | select(.draft | not)
+                  | select(.prerelease | not)
+                  | select(.tag_name != "nightly") ][0].tag_name | values')
+          [ -n "$TAG" ] || { echo "::error::No suitable upstream release found"; exit 1; }
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Upstream tag: $TAG"
+
+      - name: Download and extract
+        run: |
+          set -euo pipefail
+          gh release download "${{ steps.upstream.outputs.tag }}" \
+            --repo iDvel/rime-ice \
+            --pattern full.zip --output full.zip --clobber
+          unzip -q full.zip -d merged
+          rm -f full.zip
+
+      - name: Overlay local patches
+        run: |
+          for f in default.custom.yaml double_pinyin_flypy.custom.yaml weasel.custom.yaml; do
+            [ -f "$f" ] && cp -v "$f" merged/ || true
+          done
+
+      - name: Package
+        run: |
+          cd merged && zip -r ../rime-config.zip .
+
+      - name: Reset latest tag
+        run: |
+          gh release delete latest --yes --cleanup-tag \
+            --repo "${{ github.repository }}" 2>/dev/null || true
+          git tag -f latest
+          git push origin latest --force
+
+      - name: Create release
+        run: |
+          gh release create "latest" \
+            --repo "${{ github.repository }}" \
+            --title "latest" \
+            --notes "Upstream: ${{ steps.upstream.outputs.tag }}" \
+            rime-config.zip
