@@ -21,6 +21,7 @@ patch:
 
     electron.exe: { ascii_mode: true }
     tools.exe: { ascii_mode: true }
+    mingling.exe: { ascii_mode: true }
 
   style/label_format: "%s."
   style/layout/border_width: 1
