@@ -14,14 +14,11 @@ patch:
     startmenuexperiencehost.exe: { ascii_mode: true }
     searchhost.exe: { ascii_mode: true }
 
-    zed.exe: { ascii_mode: true }
-
     chrome.exe: { ascii_mode: true }
     code.exe: { ascii_mode: true }
 
     electron.exe: { ascii_mode: true }
-    tools.exe: { ascii_mode: true }
-    mingling.exe: { ascii_mode: true }
+    jindao.exe: { ascii_mode: true }
 
   style/label_format: "%s."
   style/layout/border_width: 1
